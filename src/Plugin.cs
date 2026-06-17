@@ -1,59 +1,44 @@
 using System;
 using System.Collections.Generic;
-using Jellyfin.Plugin.SDK;
-using Microsoft.AspNetCore.Builder;
-using Microsoft.AspNetCore.Http;
-using Microsoft.Extensions.Logging;
+using MediaBrowser.Common.Configuration;
+using MediaBrowser.Common.Plugins;
+using MediaBrowser.Model.Plugins;
+using MediaBrowser.Model.Serialization;
 
 namespace PublicIpPlugin;
 
-public class Plugin : BasePlugin<PluginConfiguration>, IHasWebPages, IHasRoutes
+public class Plugin : BasePlugin<PluginConfiguration>, IHasWebPages
 {
     private PublicIpService? _service;
-    private ILogger? _logger;
 
-    public override string Name => "Public IP + Reverse DNS";
-    public override string Description => "Shows the server’s external IP address and its reverse DNS hostname in the Jellyfin dashboard.";
-
-    public void Load()
+    public Plugin(IApplicationPaths applicationPaths, IXmlSerializer xmlSerializer)
+        : base(applicationPaths, xmlSerializer)
     {
-        // Create logger for our service
-        var loggerFactory = LoggerFactory.Create(builder => builder.AddConsole());
-        _logger = loggerFactory.CreateLogger<PublicIpService>();
-        _service = new PublicIpService(_logger);
+        Instance = this;
+        
+        // Initialize the service - logger will be created by Jellyfin's DI
+        _service = new PublicIpService(null!);
     }
 
-    // IHasWebPages – adds a simple page to the Dashboard
+    public override string Name => "Public IP + Reverse DNS";
+    
+    public override string Description => "Shows the server’s external IP address and its reverse DNS hostname in the Jellyfin dashboard.";
+    
+    public override Guid Id => Guid.Parse("5e57e530-889e-4ffb-b240-94e898d6d8f1");
+
+    public static Plugin? Instance { get; private set; }
+
     public IEnumerable<PluginPageInfo> GetPages()
     {
         yield return new PluginPageInfo
         {
             Name = "PublicIp",
-            EmbeddedResourcePath = GetType().Namespace + ".Resources.publicip.html",
-            IsMainPage = false
+            EmbeddedResourcePath = GetType().Namespace + ".Resources.publicip.html"
         };
     }
 
-    // IHasRoutes – expose a tiny JSON endpoint for the UI
-    public void RegisterRoutes(IApplicationBuilder app)
+    public PublicIpService GetService()
     {
-        app.MapGet("/PublicIp/info", async ctx =>
-        {
-            if (_service == null) throw new InvalidOperationException("Service not initialized");
-            var info = await _service.GetPublicIpInfoAsync();
-
-            if (info == null)
-            {
-                ctx.Response.StatusCode = 500;
-                await ctx.Response.WriteAsync("{\"error\":\"Unable to retrieve IP\"}");
-                return;
-            }
-
-            await ctx.Response.WriteAsJsonAsync(new
-            {
-                ip = info.Value.Ip,
-                hostname = info.Value.Hostname
-            });
-        });
+        return _service ?? throw new InvalidOperationException("Service not initialized");
     }
 }

@@ -19,22 +19,31 @@ cd jellyfin-plugin-publicip
 # Build and publish (creates the DLL + embedded HTML)
 # Requires the .NET 6 SDK
 dotnet publish -c Release -o out
+
+# For specific architectures (e.g., x86):
+dotnet publish -c Release -o out -r win-x86
 ```
-The `out/` folder now contains `PublicIpPlugin.dll` (and the embedded HTML) ready to be dropped into Jellyfin’s plugins directory.
+The `out/` folder now contains `PublicIpPlugin.dll` (and the embedded HTML) ready to be dropped into Jellyfin's plugins directory.
 
 ## Installation into Jellyfin
-1. Locate Jellyfin’s plugin folder:
+1. Locate Jellyfin's plugin folder:
    - **Linux**: `/opt/jellyfin/plugins/` or `$JELLYFIN_DATA/plugins/`
    - **macOS**: `/usr/local/jellyfin/plugins/`
    - **Docker**: mount a volume to `/config/plugins/`
-2. Copy everything from `out/` into that folder.
-3. Restart Jellyfin.
-4. Open the dashboard → **Plugins → Public IP + Reverse DNS** (or the page under *Dashboard → Public IP*).
+2. Create a subdirectory named `PublicIpPlugin` (or similar) in the plugins folder:
+   ```
+   plugins/
+   └── PublicIpPlugin/
+       └── PublicIpPlugin.dll
+   ```
+3. Copy `PublicIpPlugin.dll` from the `out/` folder into the newly created subdirectory.
+4. Restart Jellyfin.
+5. Open the dashboard → **Plugins → Public IP + Reverse DNS** (or the page under *Dashboard → Public IP*).
 
 ## Usage in the UI
 The plugin adds a dashboard page that shows:
 ```
-IP: 203.0.113.42 / Hostname: example.host.com
+IP: [IP_ADDRESS] / Hostname: example.host.com
 ```
 If reverse DNS lookup fails, only the IP is shown.
 

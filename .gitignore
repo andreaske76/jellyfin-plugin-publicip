@@ -1,0 +1,67 @@
+# Build results
+bin/
+obj/
+out/
+
+# User-specific files
+*.user
+*.userosscache
+*.suo
+*.userprefs
+
+# Build results of an Test Projects
+TestResults/
+
+# Visual Studio files
+.vs/
+*.VC.db
+*.VC.VC.opendb
+
+# JetBrains Rider/R# files
+.idea/
+*.sln.iml
+*.sln.DotSettings.user
+
+# OS generated files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# Local configuration files
+appsettings*.json
+connectionStrings.json
+
+# Environment specific settings
+config/
+secrets/
+
+# Log files
+*.log
+
+# Temporary files
+temp_*/
+tmp_*/
+
+# NuGet packages
+packages/
+
+# IDE specific
+*.swp
+*.swn
+
+# macOS
+*.DS_Store
+.AppleDouble
+.LSOverride
+
+# Windows
+Thumbs.db
+ehthumbs.db
+Icon?
+!Icon
+desktop.ini
+$RECYCLE.BIN/

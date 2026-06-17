@@ -1,4 +1,4 @@
-using Jellyfin.Plugin.SDK;
+using MediaBrowser.Model.Plugins;
 
 namespace PublicIpPlugin;
 
