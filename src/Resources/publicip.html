@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Public IP</title>
+    <style>
+        body {font-family:Arial,sans-serif;margin:20px;}
+        .info {font-size:1.2em;}
+    </style>
+</head>
+<body>
+    <h2>Server Public IP</h2>
+    <div class="info" id="info">Loading…</div>
+
+    <script>
+        async function loadInfo() {
+            const res = await fetch('/PublicIp/info');
+            const data = await res.json();
+            if (data.error) {
+                document.getElementById('info').textContent = data.error;
+            } else {
+                const txt = `IP: ${data.ip}` + (data.hostname ? ` / Hostname: ${data.hostname}` : '');
+                document.getElementById('info').textContent = txt;
+            }
+        }
+        loadInfo();
+    </script>
+</body>
+</html>
